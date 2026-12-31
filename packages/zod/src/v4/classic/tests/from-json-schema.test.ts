@@ -460,6 +460,26 @@ test("type with oneOf creates intersection", () => {
   expect(() => schema.parse("apple")).toThrow();
 });
 
+test("anyOf beside oneOf keeps both constraints", () => {
+  const schema = fromJSONSchema({
+    anyOf: [{ type: "number", minimum: 5 }],
+    oneOf: [{ type: "number" }, { type: "string" }],
+  });
+  expect(schema.safeParse(12).success).toBe(true);
+  expect(schema.safeParse(3).success).toBe(false);
+  expect(schema.safeParse("yes").success).toBe(false);
+});
+
+test("anyOf beside allOf keeps both constraints", () => {
+  const schema = fromJSONSchema({
+    anyOf: [{ type: "number", minimum: 5 }],
+    allOf: [{ type: "number" }],
+  });
+  expect(schema.safeParse(12).success).toBe(true);
+  expect(schema.safeParse(3).success).toBe(false);
+  expect(schema.safeParse("yes").success).toBe(false);
+});
+
 test("unevaluatedItems throws error", () => {
   expect(() => {
     fromJSONSchema({
